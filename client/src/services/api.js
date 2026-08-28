@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Base API setup (proxied through Vite to port 5000 in dev)
 const API = axios.create({
-  baseURL: '',
+  baseURL: import.meta.env.VITE_API_URL || '',
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json'
@@ -37,6 +37,13 @@ API.interceptors.response.use(
 );
 
 export const auth = {
+  async quickAccess() {
+    const res = await API.post('/api/auth/quick-access');
+    if (res.data.token) {
+      localStorage.setItem('token', res.data.token);
+    }
+    return res.data;
+  },
   async login(email, password, otp) {
     const res = await API.post('/api/auth/login', { email, password, otp });
     if (res.data.token) {
